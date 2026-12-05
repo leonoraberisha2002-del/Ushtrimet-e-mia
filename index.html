@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ushtrimet e Mia">
+<meta name="theme-color" content="#0f172a">
+<title>Ushtrimet e Mia — 100% Offline</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #263549;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --success: #22c55e;
+    --success-bg: rgba(34, 197, 94, 0.16);
+    --fail: #ef4444;
+    --fail-bg: rgba(239, 68, 68, 0.16);
+    --warn: #f59e0b;
+    --border: rgba(148, 163, 184, 0.18);
+    --radius: 16px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: calc(12px + var(--safe-top)) 16px 12px 16px;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    color: #09111e;
+    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .brand p {
+    margin: 1px 0 0 0;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 11px;
+    height: 36px;
+    padding: 0 11px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+
+  .icon-btn.primary {
+    background: var(--accent);
+    color: #061322;
+    border-color: transparent;
+  }
+
+  .stats-strip {
+    margin-top: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+
+  .stats-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+
+  .stats-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-weight: 600;
+  }
+
+  .pill-done {
+    color: var(--success);
+  }
+
+  .pill-fail {
+    color: var(--fail);
+  }
+
+  .pill-left {
+    color: var(--muted);
+  }
+
+  .progress-track {
+    height: 7px;
+    background: rgba(148, 163, 184, 0.16);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--success), var(--accent));
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  .cat-bar {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 10px 16px;
+    scrollbar-width: none;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cat-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cat-tab {
+    flex: 0 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cat-tab.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .cat-count {
+    font-size: 11px;
+    opacity: 0.78;
+    background: rgba(148, 163, 184, 0.22);
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  .cat-tab.active .cat-count {
+    background: rgba(15, 23, 42, 0.18);
+  }
+
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 16px 4px 16px;
+    flex-wrap: wrap;
+  }
+
+  .filter-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .filter-chip {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .filter-chip.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(56, 189, 248, 0.1);
+  }
+
+  .reset-btn {
+    background: transparent;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    color: var(--warn);
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .container {
+    padding: 10px 16px calc(90px + var(--safe-bottom)) 16px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.2s ease, transform 0.15s ease;
+  }
+
+  .card.status-done {
+    border-color: rgba(34, 197, 94, 0.55);
+  }
+
+  .card.status-fail {
+    border-color: rgba(239, 68, 68, 0.55);
+  }
+
+  .card-top {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .visual-box {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .visual-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .visual-box svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .pose-tag {
+    position: absolute;
+    bottom: 5px;
+    left: 5px;
+    background: rgba(15, 23, 42, 0.85);
+    color: #e2e8f0;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .card-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+  }
+
+  .card-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .card-edit-group {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .mini-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .mini-btn.del:hover, .mini-btn.del:active {
+    color: var(--fail);
+    border-color: rgba(239, 68, 68, 0.5);
+  }
+
+  .meta-line {
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .meta-chip {
+    background: rgba(56, 189, 248, 0.12);
+    padding: 3px 8px;
+    border-radius: 7px;
+  }
+
+  .card-desc {
+    margin: 7px 0 0 0;
+    font-size: 13px;
+    color: #cbd5e1;
+    line-height: 1.38;
+  }
+
+  .card-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    padding: 0 12px 12px 12px;
+  }
+
+  .act-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 11px;
+    padding: 9px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .act-btn.done.active {
+    background: var(--success-bg);
+    border-color: var(--success);
+    color: #86efac;
+  }
+
+  .act-btn.fail.active {
+    background: var(--fail-bg);
+    border-color: var(--fail);
+    color: #fca5a5;
+  }
+
+  .act-btn.demo {
+    background: rgba(129, 140, 248, 0.14);
+    border-color: rgba(129, 140, 248, 0.45);
+    color: #c7d2fe;
+  }
+
+  .note-box {
+    padding: 0 12px 12px 12px;
+  }
+
+  .note-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+
+  .note-input::placeholder {
+    color: var(--muted);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    backdrop-filter: blur(6px);
+    z-index: 60;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 680px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+    border: 1px solid var(--border);
+    padding: 18px 18px calc(24px + var(--safe-bottom)) 18px;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .modal-head h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .close-x {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .demo-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .demo-tab {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .demo-tab.active {
+    background: var(--accent);
+    color: #061322;
+    border-color: transparent;
+  }
+
+  .demo-stage {
+    width: 100%;
+    height: 230px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+
+  .demo-stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .demo-stage svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .steps-list {
+    margin: 0 0 14px 0;
+    padding-left: 18px;
+    color: #e2e8f0;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .steps-list li {
+    margin-bottom: 6px;
+  }
+
+  .timer-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .timer-readout {
+    font-size: 24px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+
+  .timer-controls {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .form-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  .field input, .field select, .field textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 11px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+
+  .field textarea {
+    min-height: 74px;
+    resize: vertical;
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .submit-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #061322;
+    border: none;
+    border-radius: 13px;
+    padding: 13px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 16px;
+    color: var(--muted);
+  }
+
+  /* Smooth vector motion animations */
+  @keyframes swayBody {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(6px) rotate(-2deg); }
+  }
+  @keyframes pulseRing {
+    0%, 100% { opacity: 0.35; r: 14; }
+    50% { opacity: 0.85; r: 22; }
+  }
+  .anim-bob {
+    transform-origin: center;
+    animation: swayBody 1.8s ease-in-out infinite;
+  }
+  .anim-pulse {
+    animation: pulseRing 1.8s ease-in-out infinite;
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-badge">PF</div>
+      <div>
+        <h1>Ushtrimet e Mia</h1>
+        <p>100% Offline • Ruajtje automatike në iPhone</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="btnBackup" title="Eksporto / Importo">💾</button>
+      <button class="icon-btn primary" id="btnAdd">+ Shto</button>
+    </div>
+  </div>
+
+  <div class="stats-strip">
+    <div class="stats-row">
+      <div class="stats-pills">
+        <span class="pill-done" id="statDone">✓ Përfunduar: 0</span>
+        <span class="pill-fail" id="statFail">✕ Nuk munda: 0</span>
+        <span class="pill-left" id="statLeft">• Mbetur: 0</span>
+      </div>
+      <span id="statPct" style="font-weight:800; color:var(--accent);">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+</header>
+
+<nav class="cat-bar" id="catBar"></nav>
+
+<div class="filter-bar">
+  <div class="filter-group" id="filterGroup">
+    <button class="filter-chip active" data-filter="all">Të gjitha</button>
+    <button class="filter-chip" data-filter="pending">Pa shënuar</button>
+    <button class="filter-chip" data-filter="done">E përfunduar</button>
+    <button class="filter-chip" data-filter="fail">Nuk kam mundur</button>
+  </div>
+  <button class="reset-btn" id="btnResetDay">↻ Rivendos ditën</button>
+</div>
+
+<main class="container" id="exerciseList"></main>
+
+<!-- Demo & Timer Modal -->
+<div class="modal-backdrop" id="demoModal">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h2 id="demoTitle">Demonstrimi</h2>
+      <button class="close-x" id="closeDemo">×</button>
+    </div>
+
+    <div class="demo-tabs">
+      <button class="demo-tab active" data-mode="anim">Animacioni</button>
+      <button class="demo-tab" data-mode="pose1">Foto 1: Fillimi</button>
+      <button class="demo-tab" data-mode="pose2">Foto 2: Pozicioni</button>
+    </div>
+
+    <div class="demo-stage" id="demoStage"></div>
+
+    <ol class="steps-list" id="demoSteps"></ol>
+
+    <div class="timer-box">
+      <div>
+        <div style="font-size:11px; color:var(--muted); font-weight:700;">KRONOMETËR</div>
+        <div class="timer-readout" id="timerDisplay">00:30</div>
+      </div>
+      <div class="timer-controls">
+        <button class="icon-btn" onclick="setTimerSec(30)">30s</button>
+        <button class="icon-btn" onclick="setTimerSec(45)">45s</button>
+        <button class="icon-btn" onclick="setTimerSec(60)">60s</button>
+        <button class="icon-btn primary" id="btnTimerToggle">Nis</button>
+        <button class="icon-btn" id="btnTimerReset">Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Modal -->
+<div class="modal-backdrop" id="formModal">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h2 id="formTitle">Shto Ushtrim</h2>
+      <button class="close-x" id="closeForm">×</button>
+    </div>
+    <form class="form-grid" id="exerciseForm">
+      <input type="hidden" id="editId">
+      <div class="field">
+        <label>Kategoria</label>
+        <select id="inpCategory"></select>
+      </div>
+      <div class="field">
+        <label>Emri i ushtrimit</label>
+        <input type="text" id="inpName" required placeholder="p.sh. Mbajtje e shtyllës kurrizore">
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Sete / Përsëritje / Kohë</label>
+          <input type="text" id="inpSets" placeholder="p.sh. 3 x 12 ose 40 sek">
+        </div>
+        <div class="field">
+          <label>Fokusi kryesor</label>
+          <input type="text" id="inpFocus" placeholder="p.sh. Ekuilibër & Këmbë">
+        </div>
+      </div>
+      <div class="field">
+        <label>Përshkrimi i shkurtër</label>
+        <textarea id="inpDesc" placeholder="Si kryhet lëvizja..."></textarea>
+      </div>
+      <div class="field">
+        <label>Hapat kryesorë (një hap për rresht)</label>
+        <textarea id="inpSteps" placeholder="1. Qëndro drejt&#10;2. Merr frymë thellë&#10;3. Mbaj 5 sekonda"></textarea>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Foto 1 (nga galeria)</label>
+          <input type="file" id="inpPhoto1" accept="image/*">
+        </div>
+        <div class="field">
+          <label>Foto 2 (nga galeria)</label>
+          <input type="file" id="inpPhoto2" accept="image/*">
+        </div>
+      </div>
+      <button type="submit" class="submit-btn">Ruaj Ushtrimin</button>
+    </form>
+  </div>
+</div>
+
+<!-- Backup Modal -->
+<div class="modal-backdrop" id="backupModal">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h2>Kopje rezervë (Offline)</h2>
+      <button class="close-x" id="closeBackup">×</button>
+    </div>
+    <p style="font-size:13px; color:#cbd5e1; margin-top:0;">
+      Të gjitha ushtrimet dhe shenjat ruhen automatikisht në telefon. Mund të kopjosh kodin JSON më poshtë për ta ruajtur në Notes ose Files.
+    </p>
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <button class="icon-btn primary" id="btnExportJson">Gjenero JSON</button>
+      <button class="icon-btn" id="btnImportJson">Ngarko nga JSON</button>
+      <button class="icon-btn" id="btnFactoryReset" style="color:var(--warn);">Kthe si fillim</button>
+    </div>
+    <textarea id="backupArea" style="width:100%; min-height:130px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:10px; font-size:12px;"></textarea>
+  </div>
+</div>
+
+<script>
+const CATEGORIES = [
+  { id: "ditore", name: "Ditore të Thjeshta", icon: "☀️" },
+  { id: "skolioze", name: "Për Skoliozë", icon: "🦴" },
+  { id: "hiking", name: "Për Hiking", icon: "⛰️" },
+  { id: "skijim", name: "Për Skijim", icon: "🎿" },
+  { id: "patinazh", name: "Për Patinazh", icon: "⛸️" }
+];
+
+const INITIAL_EXERCISES = [
+  // DITORE TË THJESHTA (15)
+  { id:"d1", cat:"ditore", name:"Rrotullim i butë i qafës", sets:"2 x 8 / anë", focus:"Qafa & Relaksim", desc:"Lëvizje të ngadalta dhe të kontrolluara pa sforco.", steps:["Ulu ose qëndro me shpinë drejt dhe shpatulla të lira.","Kthe kokën ngadalë djathtas për 2 sekonda, pastaj majtas.","Shmang zgjatjen e tepruar mbrapa."], theme:"neck" },
+  { id:"d2", cat:"ditore", name:"Rrotullim i shpatullave", sets:"3 x 12", focus:"Shpatullat & Qëndrimi", desc:"Çliron tensionin nga qëndrimi ulur gjatë ditës.", steps:["Ngri shpatullat drejt veshëve duke marrë frymë.","Rrotulloji mbrapa dhe poshtë duke nxjerrë frymën.","Mbaj qafën të qetë."], theme:"shoulder" },
+  { id:"d3", cat:"ditore", name:"Shtrirje e krahëve lart", sets:"3 x 10", focus:"Bust & Shpinë e sipërme", desc:"Hap gjoksin dhe aktivizon muskujt e shpinës.", steps:["Gërsheto gishtat dhe ngri krahët mbi kokë.","Zgjat trupin lehtë lart pa ngritur brinjët tepër.","Mbaj 3 sekonda dhe ul ngadalë."], theme:"reach" },
+  { id:"d4", cat:"ditore", name:"Ecje në vend me gjunjë lart", sets:"3 x 40 sek", focus:"Qarkullim & Ngrohje", desc:"Ngritje e lehtë e rrahjeve të zemrës në shtëpi.", steps:["Ngri gjurin në lartësinë e ijes me ritëm të qetë.","Lëviz krahët natyrshëm në të kundërt.","Mbaj bustin drejt."], theme:"march" },
+  { id:"d5", cat:"ditore", name:"Squat i lehtë deri te karrigia", sets:"3 x 12", focus:"Kofshët & Vithet", desc:"Forcim i bazës së këmbëve me kontroll të plotë.", steps:["Qëndro me këmbë sa gjerësia e ijeve.","Uli vithet mbrapa derisa të prekësh lehtë karrigen.","Shtyhu me thembra lart pa i lënë gjunjët të hyjnë brenda."], theme:"squat" },
+  { id:"d6", cat:"ditore", name:"Shtrirje anësore në këmbë", sets:"2 x 8 / anë", focus:"Brinjët & Beli", desc:"Zgjat anët e trupit dhe përmirëson frymëmarrjen.", steps:["Qëndro me këmbë të hapura pak më gjerë se shpatullat.","Ngri krahun e djathtë mbi kokë dhe përkulu lehtë majtas.","Mbaj 15 sekonda dhe ndërro anë."], theme:"sidebend" },
+  { id:"d7", cat:"ditore", name:"Ngritje mbi majat e gishtave", sets:"3 x 15", focus:"Viçat & Kyçet", desc:"Forcon muskujt e poshtëm të këmbëve dhe stabilitetin.", steps:["Mbështetu lehtë me njërën dorë te muri ose tavolina.","Ngrihu mbi majat e gishtërinjve të këmbëve.","Ulu ngadalë pa rënë me zhurmë."], theme:"calf" },
+  { id:"d8", cat:"ditore", name:"Rrotullim i kyçeve të këmbës", sets:"2 x 10 / këmbë", focus:"Kyçet & Lëvizshmëria", desc:"Përmirëson lëvizshmërinë e kyçeve pas ditës në këmbë.", steps:["Mbështetu te një karrige dhe ngri pak njërën këmbë.","Bëj rrathë të ngadaltë me shputën në drejtim të akrepave të orës.","Përsërit në drejtimin e kundërt."], theme:"ankle" },
+  { id:"d9", cat:"ditore", name:"Përkulje e butë e bustit", sets:"3 x 8", focus:"Pjesa e pasme e kofshëve", desc:"Çlirim i butë i pjesës së pasme të këmbëve.", steps:["Këmbët pak të hapura dhe gjunjët lehtë të zhbllokuar.","Përkul bustin nga ijet me shpinë të drejtë.","Ngrihu ngadalë duke shtrënguar lehtë vithet."], theme:"hinge" },
+  { id:"d10", cat:"ditore", name:"Shtrirje e gjoksit te dera", sets:"2 x 20 sek", focus:"Gjoksi & Shpatullat", desc:"Kundërvepron ndaj përkuljes përpara te telefoni.", steps:["Vendos parakrahët ose duart në kornizën e derës.","Bëj një hap të vogël përpara derisa të ndjesh shtrirje te gjoksi.","Mbaj frymëmarrjen të qetë."], theme:"chest" },
+  { id:"d11", cat:"ditore", name:"Qëndrim mbi një këmbë", sets:"2 x 25 sek / këmbë", focus:"Ekuilibri", desc:"Ushtrim bazë për stabilitet dhe përqendrim.", steps:["Fikso pikën me sy përpara.","Ngri njërën këmbë pak nga dyshemeja.","Mbaj barkun lehtë të angazhuar."], theme:"balance" },
+  { id:"d12", cat:"ditore", name:"Hapje dhe mbyllje e shpatullave", sets:"3 x 12", focus:"Romboidët & Shtylla", desc:"Afro tehet e shpatullave pa ngritur shpatullat.", steps:["Krahët anash me pëllëmbët përpara.","Bashko butësisht tehet e shpatullave mbrapa.","Lësho për 2 sekonda dhe përsërit."], theme:"scapula" },
+  { id:"d13", cat:"ditore", name:"Frymëmarrje diafragmatike", sets:"3 x 6 frymë", focus:"Qetësim & Diafragma", desc:"Relakson sistemin nervor dhe ul tensionin.", steps:["Një dorë në gjoks, një në bark.","Merr frymë nga hunda për 4 sekonda duke ngritur barkun.","Nxirr frymën ngadalë për 6 sekonda."], theme:"breath" },
+  { id:"d14", cat:"ditore", name:"Lëvizje e ijeve në rreth", sets:"2 x 10 / drejtim", focus:"Kofshët & Legeni", desc:"Zhbllokon legenit pas uljes së gjatë.", steps:["Duart në ije dhe gjunjët lehtë të lirë.","Bëj rrathë të butë me legenin.","Ndërro drejtimin pas 10 rrotullimeve."], theme:"hipcircle" },
+  { id:"d15", cat:"ditore", name:"Shtrirje e qafës anash", sets:"2 x 20 sek / anë", focus:"Trapezi i sipërm", desc:"Lehtëson ngurtësinë anësore të qafës.", steps:["Ulu me shpatullën e djathtë të ulur.","Përkul veshin e majtë lehtë drejt shpatullës së majtë.","Pa tërhequr fort me dorë."], theme:"neckside" },
+
+  // PËR SKOLIOZË (14)
+  { id:"s1", cat:"skolioze", name:"Macja - Lopa (Cat-Cow) e kontrolluar", sets:"3 x 10", focus:"Mobiliteti i shtyllës", desc:"Lëvizje e butë e shtyllës kurrizore në pozicionin katërkëmbësh.", steps:["Duart poshtë shpatullave dhe gjunjët poshtë ijeve.","Merr frymë, ul barkun lehtë dhe ngri pak gjoksin.","Nxirr frymën, rrumbullakos shpinën butësisht pa dhimbje."], theme:"catcow" },
+  { id:"s2", cat:"skolioze", name:"Bird-Dog (Krah dhe këmbë e kundërt)", sets:"3 x 8 / anë", focus:"Stabiliteti i trungut", desc:"Forcon muskujt stabilizues të shtyllës kurrizore.", steps:["Mbaj shpinën neutrale dhe barkun të aktivizuar.","Zgjat ngadalë krahun e djathtë përpara dhe këmbën e majtë mbrapa.","Mos rrotullo legenit; mbaj 3 sekonda."], theme:"birddog" },
+  { id:"s3", cat:"skolioze", name:"Frymëmarrje asimetrike / brinjësh", sets:"3 x 6 frymë", focus:"Zgjerimi i brinjëve", desc:"Drejton frymëmarrjen drejt zonës së ngushtuar të brinjëve.", steps:["Qëndro ose ulu me shtyllën të zgjatur.","Vendos dorën te brinjët anësore ku kërkohet zgjerim.","Merr frymë duke zgjeruar atë zonë pa ngritur shpatullat."], theme:"ribbreath" },
+  { id:"s4", cat:"skolioze", name:"Dead Bug i adaptuar", sets:"3 x 8 / anë", focus:"Kontrolli i pelvisit", desc:"Mbron mesit duke mbajtur pjesën e poshtme të shpinës në kontakt.", steps:["Shtrihu në shpinë me gjunjët e përkulur 90°.","Uli ngadalë njërën thembër dhe krahun e kundërt drejt dyshemesë.","Ndalo para se të ngrihet mesi nga dyshemeja."], theme:"deadbug" },
+  { id:"s5", cat:"skolioze", name:"Shtrirje në pozicionin e fëmijës (Child's Pose)", sets:"3 x 30 sek", focus:"Çlirimi i mesit & shpinës", desc:"Relakson butësisht muskujt paravertebralë.", steps:["Ulu mbi thembra me gjunjët lehtë të hapur.","Zgjat krahët përpara mbi dysheme.","Merr frymë thellë në pjesën e pasme të brinjëve."], theme:"childpose" },
+  { id:"s6", cat:"skolioze", name:"Glute Bridge me kontroll", sets:"3 x 12", focus:"Vithet & Pelvisi", desc:"Forcon vithet dhe stabilizon legenit simetrikisht.", steps:["Shtrihu në shpinë me shputat në dysheme.","Shtyhu me të dyja shputat njëlloj për të ngritur legenit.","Mbaj 2 sekonda lart dhe ul ngadalë."], theme:"bridge" },
+  { id:"s7", cat:"skolioze", name:"Shtrirje e psoasit / kofshës së përparme", sets:"2 x 25 sek / anë", focus:"Fleksibiliteti i ijes", desc:"Ul tensionin që tërheq legenit përpara.", steps:["Bëj një hap të madh përpara me këmbën e djathtë.","Mbaj bustin drejt dhe shtyj lehtë legenit përpara.","Shmang lakimin e tepruar të mesit."], theme:"hipflex" },
+  { id:"s8", cat:"skolioze", name:"Rrotullim i butë torakal shtrirë", sets:"2 x 8 / anë", focus:"Shpina e mesme (torakale)", desc:"Përmirëson lëvizshmërinë e shpinës së sipërme/të mesme.", steps:["Shtrihu anash me gjunjët e bashkuar dhe të përkulur.","Hap krahun e sipërm ngadalë duke ndjekur dorën me sy.","Kthehu me qetësi pa sforco."], theme:"thoracic" },
+  { id:"s9", cat:"skolioze", name:"Korrigjim postural te muri", sets:"3 x 30 sek", focus:"Ndërgjegjësimi i qëndrimit", desc:"Ndërton vetëdije për pozicionin e kokës, shpatullave dhe legenit.", steps:["Mbështet thembrat, vithet, shpatullat dhe pjesën e pasme të kokës te muri.","Mbaj mjekrën lehtë brenda.","Merr frymë normalisht pa mbajtur frymën."], theme:"wallposture" },
+  { id:"s10", cat:"skolioze", name:"Plank i shkurtër mbi gjunjë", sets:"3 x 20 sek", focus:"Korseti i trungut", desc:"Forcon muskujt e brendshëm të barkut dhe shpinës.", steps:["Mbështetu në parakrahë dhe gjunjë me trupin në vijë të drejtë.","Mos e lër barkun të varet dhe as vithet lart.","Frymëmarrje e vazhdueshme."], theme:"kneeplank" },
+  { id:"s11", cat:"skolioze", name:"Zgjatje aksiale e shtyllës ulur", sets:"3 x 15 sek", focus:"Decompression & Qëndrimi", desc:"Krijon hapësirë mes rruazave pa tendosje.", steps:["Ulu drejt në buzë të karriges me shputat të plota.","Imagjino që maja e kokës tërhiqet butësisht drejt tavanit.","Relakso shpatullat poshtë."], theme:"axial" },
+  { id:"s12", cat:"skolioze", name:"Tërheqje e butë e mjekrës (Chin Tuck)", sets:"3 x 10", focus:"Qafa e sipërme", desc:"Përmirëson pozicionin e kokës mbi shpatulla.", steps:["Shiko drejt përpara.","Tërhiq mjekrën lehtë mbrapa pa ulur ballin.","Mbaj 3 sekonda dhe liro."], theme:"chintuck" },
+  { id:"s13", cat:"skolioze", name:"Shtrirje e latissimusit ulur", sets:"2 x 20 sek / anë", focus:"Anët e shpinës", desc:"Zgjat muskujt anësorë të shpinës që lidhen me shpatullat.", steps:["Ngri krahun e djathtë lart dhe kap kyçin me dorën tjetër.","Përkulu lehtë majtas duke hapur anën e djathtë.","Mbaj frymëmarrjen të lirë."], theme:"latstretch" },
+  { id:"s14", cat:"skolioze", name:"Relaksim konstruktiv (90/90 shtrirë)", sets:"1 x 2 min", focus:"Çlodhje e mesit", desc:"Lehtëson ngarkesën mbi shtyllën e poshtme pas ushtrimeve.", steps:["Shtrihu në shpinë me pulpat mbi karrige ose divan.","Këmbët në kënd të drejtë.","Duart mbi bark dhe merr frymë ngadalë."], theme:"rest90" },
+
+  // PËR HIKING (14)
+  { id:"h1", cat:"hiking", name:"Step-Up mbi stol / shkallë të lartë", sets:"3 x 10 / këmbë", focus:"Ngjitja në mal", desc:"Imiton ngjitjen e shtigjeve të pjerrëta dhe forcon kofshët.", steps:["Vendos të gjithë shputën mbi stol ose shkallë të qëndrueshme.","Ngjitu duke shtyrë me thembrën e këmbës sipër.","Zbrit me kontroll dhe mbaj gjurin në drejtim të gishtave."], theme:"stepup" },
+  { id:"h2", cat:"hiking", name:"Lunge (Hap i gjerë) përpara", sets:"3 x 10 / këmbë", focus:"Stabiliteti në zbritje", desc:"Forcon kofshët dhe vithet për kontroll në terren të pjerrët.", steps:["Bëj një hap përpara duke ruajtur ekuilibrin.","Uli gjurin e pasmë drejt dyshemesë pa e përplasur.","Kthehu në pozicionin fillestar me shtytje të qëndrueshme."], theme:"lunge" },
+  { id:"h3", cat:"hiking", name:"Squat me pauzë 2 sekonda", sets:"3 x 12", focus:"Rezistenca e këmbëve", desc:"Rrit qëndrueshmërinë muskulore për orë të gjata ecjeje.", steps:["Ulu në squat derisa kofshët të jenë paralele ose komode.","Mbaj pozicionin 2 sekonda pa u shembur.","Ngrihu duke mbajtur gjoksin të hapur."], theme:"pausesquat" },
+  { id:"h4", cat:"hiking", name:"Squat anësor (Lateral Squat)", sets:"3 x 8 / anë", focus:"Shpatet & Shkallët e gurit", desc:"Përgatit këmbët për lëvizje anësore mbi shkëmbinj dhe rrënjë.", steps:["Hap njërin këmbë gjerë anash.","Uli vithet mbrapa mbi atë këmbë duke mbajtur tjetrën drejt.","Shtyhu për t'u kthyer në qendër."], theme:"sidesquat" },
+  { id:"h5", cat:"hiking", name:"Romanian Deadlift (RDL) me një këmbë", sets:"3 x 8 / këmbë", focus:"Pjesa e pasme e kofshës & Ekuilibri", desc:"Forcon zinxhirin e pasmë dhe ekuilibrin mbi terren të pabarabartë.", steps:["Mbështetu në njërën këmbë me gjurin lehtë të zhbllokuar.","Përkul bustin përpara duke ngritur këmbën e pasme në vijë.","Kthehu lart duke aktivizuar vithet."], theme:"singleleg" },
+  { id:"h6", cat:"hiking", name:"Zbritje e ngadaltë nga shkalla (Eccentric Step-Down)", sets:"3 x 8 / këmbë", focus:"Mbrojtja e gjunjëve në zbritje", desc:"Stërvit kontrollin eksentrik që mbron gjunjët kur zbret malin.", steps:["Qëndro mbi shkallë ose stol.","Uli ngadalë (3 sekonda) thembrën e këmbës tjetër drejt tokës.","Mos e lër gjurin të lëkundet brenda."], theme:"stepdown" },
+  { id:"h7", cat:"hiking", name:"Plank anësor (Side Plank)", sets:"3 x 20 sek / anë", focus:"Stabiliteti anësor i trungut", desc:"Mban trupin të qëndrueshëm kur mban çantë shpine në terren të vështirë.", steps:["Mbështetu në parakrahun anësor me bërrylin nën shpatull.","Ngri ijet lart që trupi të formojë vijë të drejtë.","Mbaj qafën të lirë."], theme:"sideplank" },
+  { id:"h8", cat:"hiking", name:"Monster Walk me llastik (ose hap i gjerë)", sets:"3 x 12 hapa / anë", focus:"Gluteus medius & Gjurët", desc:"Forcon muskujt anësorë të vitheve që mbajnë gjunjët drejt.", steps:["Lehtë ulu në gjysmë-squat.","Eci anash me hapa të kontrolluar duke ruajtur tensionin.","Mbaj shputat drejt përpara."], theme:"monsterwalk" },
+  { id:"h9", cat:"hiking", name:"Ngritje viçash me një këmbë", sets:"3 x 10 / këmbë", focus:"Kyçet & Shtytja në ngjitje", desc:"Ndërton forcë në viça për çdo hap në ngjitje.", steps:["Mbështetu lehtë me një gisht te muri për ekuilibër.","Ngrihu mbi majën e gishtave të njërës këmbë.","Ulu ngadalë."], theme:"singlecalf" },
+  { id:"h10", cat:"hiking", name:"Wall Sit (Mbajtje te muri)", sets:"3 x 30 sek", focus:"Qëndrueshmëria izometrike", desc:"Rrit tolerancën e kofshëve për ngjitje të gjata.", steps:["Mbështet shpinën te muri dhe rrëshqit poshtë në pozicion ulur.","Gjunjet mbi kyçet e këmbëve.","Frymëmarrje e qetë deri në fund."], theme:"wallsit" },
+  { id:"h11", cat:"hiking", name:"Shtrirje e kuadricepsit në këmbë", sets:"2 x 25 sek / këmbë", focus:"Çlirimi i kofshës së përparme", desc:"Relakson kofshët pas zbritjeve të gjata.", steps:["Kap shputën mbrapa me dorë (ose mbështetu te muri me njërën dorë).","Afro thembrën drejt vitheve duke mbajtur gjunjët afër.","Mbaj bustin drejt."], theme:"quadstretch" },
+  { id:"h12", cat:"hiking", name:"Shtrirje e viçit te muri", sets:"2 x 25 sek / këmbë", focus:"Fleksibiliteti i kyçit të këmbës", desc:"Përmirëson lëvizshmërinë e kyçit për rritje hapi në ngjitje.", steps:["Njëra këmbë mbrapa me thembrën ngjitur në dysheme.","Përkul gjurin e përparmë derisa të ndjesh shtrirje te viçi.","Mbaj thembrën e pasme poshtë."], theme:"calfstretch" },
+  { id:"h13", cat:"hiking", name:"Ecje me çantë të lehtë shpine", sets:"1 x 10 min", focus:"Përshtatje me ngarkesë", desc:"Mëson trupin me peshën e çantës, ujit dhe pajisjeve.", steps:["Rregullo rripat e çantës që të rrijë afër shpinës.","Mbaj shpatullat të qeta dhe hap të rregullt.","Kontrollo që të mos ketë fërkime."], theme:"packwalk" },
+  { id:"h14", cat:"hiking", name:"Shtrirje e vitheve (Figure-4 shtrirë)", sets:"2 x 25 sek / anë", focus:"Gluteus & Piriformis", desc:"Çliron tensionin e thellë të vitheve pas ecjes.", steps:["Shtrihu në shpinë dhe vendos kyçin e njërës këmbë mbi gjurin tjetër.","Tërhiq butësisht kofshën e poshtme drejt gjoksit.","Mbaj kokën dhe shpatullat në dysheme."], theme:"fig4" },
+
+  // PËR SKIJIM (14)
+  { id:"k1", cat:"skijim", name:"Kërcim anësor (Lateral Skater Hop)", sets:"3 x 10 / anë", focus:"Shpejtësi & Ekuilibër anësor", desc:"Imiton kalimin e peshës nga njëra ski te tjetra.", steps:["Kërce anash dhe zbrit butësisht mbi njërën këmbë.","Përkul lehtë gjurin për të amortizuar goditjen.","Mbaj bustin të orientuar përpara."], theme:"skater" },
+  { id:"k2", cat:"skijim", name:"Squat i thellë me duar përpara", sets:"3 x 12", focus:"Pozicioni atletik i skijimit", desc:"Forcon kofshët për mbajtjen e pozicionit të ulët në pistë.", steps:["Këmbët pak më gjerë se shpatullat.","Ulu në squat duke mbajtur krahët përpara për balancë.","Ngrihu me kontroll."], theme:"deepsquat" },
+  { id:"k3", cat:"skijim", name:"Wall Sit me ngritje thembrash", sets:"3 x 25 sek", focus:"Rezistenca e kofshëve & viçave", desc:"Simulon tensionin e vazhdueshëm në kthesa të gjata.", steps:["Mbaj pozicionin te muri.","Ngri lehtë thembrat nga dyshemeja për 2 sekonda dhe uli.","Mbaj gjunjët të qëndrueshëm."], theme:"wallheel" },
+  { id:"k4", cat:"skijim", name:"Rrotullim i trungut në ulje", sets:"3 x 10 / anë", focus:"Stabiliteti i bustit kundrejt këmbëve", desc:"Stërvit mbajtjen e bustit të qetë ndërsa këmbët punojnë.", steps:["Qëndro në gjysmë-squat të lehtë.","Rrotullo butësisht bustin majtas dhe djathtas pa lëvizur gjunjët.","Mbaj barkun të angazhuar."], theme:"twist" },
+  { id:"k5", cat:"skijim", name:"Jump Squat i butë (ose Squat i shpejtë)", sets:"3 x 10", focus:"Fuqia shpërthyese e këmbëve", desc:"Ndërton reagim të shpejtë ndaj valëzimeve të pistës.", steps:["Zbrit në squat me kontroll.","Ngrihu me shtytje të fortë (ose kërcim të ulët nëse preferon).","Zbrit me gjunjë të butë."], theme:"jumpsquat" },
+  { id:"k6", cat:"skijim", name:"Ekuilibër mbi një këmbë me rrotullim koke", sets:"2 x 20 sek / këmbë", focus:"Propriocepsioni & Ekuilibri", desc:"Forcon stabilizatorët e kyçit dhe gjurit në lëvizje.", steps:["Qëndro mbi njërën këmbë me gjurin pak të zhbllokuar.","Kthe kokën ngadalë djathtas dhe majtas.","Ruaj qendrën e gravitetit."], theme:"balancehead" },
+  { id:"k7", cat:"skijim", name:"Reverse Lunge me ngritje gjuri", sets:"3 x 8 / këmbë", focus:"Kontrolli & Ekuilibri", desc:"Forcon kofshën dhe përmirëson stabilitetin e gjurit.", steps:["Bëj një hap mbrapa dhe ul gjurin.","Shtyhu përpara dhe ngri gjurin e pasmë lart.","Mbaj bustin të drejtë."], theme:"revlunge" },
+  { id:"k8", cat:"skijim", name:"Plank me prekje të shpatullës", sets:"3 x 10 / anë", focus:"Antirotacion i trungut", desc:"Mban trungun të palëvizshëm kur ngarkohet njëra anë.", steps:["Pozicioni i plankut (mbi duar ose gjunjë).","Prek shpatullën e kundërt me njërën dorë pa lëkundur ijet.","Vendos dorën dhe ndërro anë."], theme:"shouldertap" },
+  { id:"k9", cat:"skijim", name:"Përkulje e shpejtë e kyçeve/gjunjëve (Athletic Ready)", sets:"3 x 15", focus:"Reagimi i kyçeve", desc:"Aktivizon kyçet e këmbëve, gjunjët dhe ijet njëkohësisht.", steps:["Nga qëndrimi drejt, përkul njëkohësisht kyçet, gjunjët dhe ijet.","Kthehu lart me ritëm të kontrolluar.","Mbaj thembrat në tokë."], theme:"athletic" },
+  { id:"k10", cat:"skijim", name:"Shtrirje e kofshës së brendshme (Adductor)", sets:"2 x 25 sek / anë", focus:"Fleksibiliteti i ijes së brendshme", desc:"Përgatit muskujt e brendshëm të kofshës për kthesat.", steps:["Hap këmbët gjerë dhe përkul gjurin e djathtë.","Mbaj këmbën e majtë të drejtë dhe ndjej shtrirjen brenda kofshës.","Ndërro anë ngadalë."], theme:"adductor" },
+  { id:"k11", cat:"skijim", name:"Hollow Hold i lehtë (shtrirë)", sets:"3 x 20 sek", focus:"Forca e barkut për zbritje", desc:"Forcon murin e barkut për stabilitet në shpejtësi.", steps:["Shtrihu në shpinë, ngri pak kokën, shpatullat dhe këmbët e përkulura.","Mbaj pjesën e poshtme të mesit në kontakt me dyshemenë.","Frymëmarrje të shkurtër dhe të qetë."], theme:"hollow" },
+  { id:"k12", cat:"skijim", name:"Step-Up anësor", sets:"3 x 8 / anë", focus:"Ngarkesa anësore", desc:"Forcon këmbën për transferim të peshës anash.", steps:["Qëndro anash stolit.","Ngjitu mbi stol me këmbën më afër tij.","Zbrit me kontroll dhe ndërro anë."], theme:"sidestepup" },
+  { id:"k13", cat:"skijim", name:"Rrotullim i shpatullave dhe shkopinjve (imagjinar)", sets:"3 x 12", focus:"Pozicioni i duarve përpara", desc:"Mban duart në pozicion të dobishëm përpara trupit.", steps:["Bërrylat lehtë të përkulur përpara brinjëve.","Lëviz duart përpara dhe pak lart pa ngritur shpatullat te veshët.","Kthehu në pozicionin neutral."], theme:"poles" },
+  { id:"k14", cat:"skijim", name:"Shtrirje e plotë e pjesës së pasme", sets:"2 x 25 sek", focus:"Çlodhje pas seancës", desc:"Relakson kofshët e pasme dhe shpinën.", steps:["Ulur me këmbët e shtrira lehtë përpara.","Përkulu nga ijet me shpinë sa më të drejtë.","Merr frymë thellë."], theme:"hamstring" },
+
+  // PËR PATINAZH (14)
+  { id:"p1", cat:"patinazh", name:"Glute Bridge me shtytje të fortë", sets:"3 x 14", focus:"Shtytja e hapit në patinazh", desc:"Vithet janë motori kryesor i shtytjes anësore në patinazh.", steps:["Shtrihu në shpinë me shputat në dysheme.","Ngri legenit lart duke shtrënguar vithet.","Mbaj 1-2 sekonda lart dhe ul ngadalë."], theme:"glute" },
+  { id:"p2", cat:"patinazh", name:"Cossack Squat / Side Lunge i thellë", sets:"3 x 8 / anë", focus:"Lëvizshmëria dhe forca anësore", desc:"Përmirëson thellësinë dhe shtytjen anësore.", steps:["Hap këmbët gjerë.","Ulu mbi njërën këmbë duke mbajtur tjetrën të shtrirë.","Shtyhu me forcë të kontrolluar për t'u kthyer."], theme:"cossack" },
+  { id:"p3", cat:"patinazh", name:"Ekuilibër mbi një këmbë në gjysmë-squat", sets:"3 x 25 sek / këmbë", focus:"Rrëshqitja mbi një patinazh", desc:"Imiton rrëshqitjen e qëndrueshme mbi një këmbë.", steps:["Qëndro mbi njërën këmbë me gjurin lehtë të përkulur.","Mbaj bustin të qetë dhe të përkulur lehtë përpara.","Mos lejo gjurin të lëkundet."], theme:"glide" },
+  { id:"p4", cat:"patinazh", name:"Clamshell (Guaska) për vithet anësore", sets:"3 x 14 / anë", focus:"Abduktorët e ijes", desc:"Forcon muskujt që mbajnë këmbën e qëndrueshme dhe shtytjen.", steps:["Shtrihu anash me gjunjët e përkulur dhe thembrat bashkë.","Ngri gjurin e sipërm pa rrotulluar legenit.","Ul ngadalë."], theme:"clamshell" },
+  { id:"p5", cat:"patinazh", name:"Curtsy Lunge (Hap i kryqëzuar mbrapa)", sets:"3 x 8 / anë", focus:"Stabiliteti i ijes & gjurit", desc:"Forcon muskujt rreth ijes për kthesa të kontrolluara.", steps:["Kalo njërën këmbë mbrapa dhe lehtë pas këmbës tjetër.","Ulu në lunge duke mbajtur bustin drejt.","Kthehu në qendër me shtytje të qëndrueshme."], theme:"curtsy" },
+  { id:"p6", cat:"patinazh", name:"Shtytje anësore e këmbës (Side Leg Raise)", sets:"3 x 12 / anë", focus:"Forca anësore e ijes", desc:"Forcon lëvizjen anësore të këmbës.", steps:["Shtrihu anash me trupin në vijë të drejtë.","Ngri këmbën e sipërme lart me thembrën përpara.","Ul ngadalë pa e lënë të bjerë."], theme:"legraise" },
+  { id:"p7", cat:"patinazh", name:"Speed Skater (Lëvizje ritmike anësore)", sets:"3 x 30 sek", focus:"Kardio & Ritmi anësor", desc:"Ndërton ritëm dhe qëndrueshmëri për lëvizje të vazhdueshme.", steps:["Lëviz nga njëra anë në tjetrën me hapa të kontrolluar.","Përdor lëvizjen e krahëve për balancë.","Mbaj qendrën e ulët."], theme:"speedskater" },
+  { id:"p8", cat:"patinazh", name:"Donkey Kick / Ngritje këmbë mbrapa", sets:"3 x 12 / anë", focus:"Zgjatja e ijes & vithet", desc:"Forcon shtrirjen e ijes pa harkuar mesit.", steps:["Në pozicionin katërkëmbësh, ngri njërën këmbë me gjurin e përkulur lart.","Mbaj barkun të aktivizuar që mesi të mos lakohet.","Ul ngadalë."], theme:"donkey" },
+  { id:"p9", cat:"patinazh", name:"Plank i plotë me mbajtje të qetë", sets
